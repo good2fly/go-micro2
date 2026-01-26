@@ -6,7 +6,7 @@ package retry
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"time"
 )
 
@@ -32,7 +32,7 @@ func WithBackoff(ctx context.Context, cfg Config, operation func() error) error 
 
 	for attempt := 0; attempt <= cfg.MaxRetries; attempt++ {
 		if attempt > 0 {
-			log.Printf("Retry attempt %d/%d after %v", attempt, cfg.MaxRetries, wait)
+			slog.Debug("Retry", "attempt", attempt, "out of", cfg.MaxRetries, "wait", wait)
 
 			select {
 			case <-ctx.Done():
@@ -51,7 +51,7 @@ func WithBackoff(ctx context.Context, cfg Config, operation func() error) error 
 			return nil
 		}
 
-		log.Printf("Operation failed (attempt %d/%d): %v", attempt+1, cfg.MaxRetries, err)
+		slog.Error("Operation failed", "attempt", attempt+1, "out of", cfg.MaxRetries, "error", err)
 	}
 
 	return err
